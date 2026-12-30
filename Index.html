@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="國軍 MDM V9.1" />
+  <title>國軍 MDM V9.1</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --green-bg: #28cc00;
+      --yellow-bg: #f6f600;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Heiti TC", sans-serif;
+      background: #000;
+      overflow: hidden;
+    }
+    .screen {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .screen.active { display: flex; }
+
+    .screenshot-screen {
+      position: relative;
+      background-color: var(--green-bg);
+      background-image: url("./IMG_0173.jpeg?v=173");
+      background-size: 100% 100%;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .clock-overlay {
+      position: absolute;
+      left: 50%;
+      top: 52.0%;
+      transform: translate(-50%, -50%);
+      padding: 0;
+      text-align: center;
+      font-size: 29px;
+      font-weight: 800;
+      color: #0c140a;
+      -webkit-text-stroke: 0.45px #0c140a;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      background: transparent;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .hotspot-menu {
+      position: absolute;
+      left: 1%;
+      top: 1%;
+      width: 20%;
+      height: 10%;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      z-index: 20;
+    }
+
+    .hotspot-label {
+      position: absolute;
+      left: 13%;
+      top: 70%;
+      width: 74%;
+      height: 16.5%;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .yellow-screen { background: var(--yellow-bg); }
+
+    .topbar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0a0a0a;
+      color: #f3f3f3;
+      height: 56px;
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0.2px;
+      flex-shrink: 0;
+    }
+    .back-pill-btn {
+      position: absolute;
+      left: 14px;
+      background: #2a2a2a;
+      color: #f5f5f5;
+      border: 1px solid #444444;
+      border-radius: 16px;
+      padding: 6px 13px;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.2;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(132, 236, 94, 0.97);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #12220e;
+      margin-bottom: 4px;
+    }
+    .modal-sub {
+      font-size: 13.5px;
+      color: #182b13;
+      margin-bottom: 12px;
+      word-break: break-all;
+    }
+    .modal-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #12220e;
+      margin-bottom: 4px;
+    }
+    .modal-input {
+      width: 100%;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid rgba(18, 34, 14, 0.35);
+      padding: 0 12px;
+      font-size: 16px;
+      background: #ffffff;
+      color: #111111;
+      margin-bottom: 12px;
+    }
+    .modal-btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.5);
+      border: none;
+      border-radius: 10px;
+      height: 44px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #12220e;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .modal-btn.primary {
+      background: #12220e;
+      color: #84ec5e;
+    }
+    .modal-btn:last-child { margin-bottom: 0; }
+
+    .qr-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 20px 28px;
+    }
+    .qr-action-title {
+      margin-top: 28px;
+      font-size: 56px;
+      font-weight: 500;
+      color: #161606;
+      letter-spacing: 3px;
+      line-height: 1.15;
+    }
+    .qr-center-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .qr-box {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #qrcode img, #qrcode canvas {
+      display: block;
+      width: 304px !important;
+      height: 304px !important;
+      image-rendering: pixelated;
+    }
+    .refresh-btn {
+      margin-top: 12px;
+      background: none;
+      border: none;
+      font-size: 15px;
+      font-weight: 400;
+      color: #3a3a18;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .refresh-icon {
+      font-size: 25px;
+      font-weight: 800;
+      color: #111111;
+      line-height: 1;
+    }
+    .qr-meta {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 400;
+      color: #191907;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
+    .editable-lock-row {
+      cursor: pointer;
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.08);
+      font-weight: 600;
+      border: none;
+      color: #191907;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <section id="mainScreen" class="screen screenshot-screen active">
+    <button type="button" class="hotspot-menu" id="menuBtn" aria-label="開啟選單"></button>
+    <div class="clock-overlay" id="liveClock">115/10/31 12:47:44</div>
+    <button type="button" class="hotspot-label" id="openModalBtn" aria-label="開啟管制標籤選單"></button>
+  </section>
+
+  <!-- 左上角三條線選單 -->
+  <div id="menuModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">選單設定</div>
+      <div class="modal-sub" id="menuSummary">目前身分證：--｜上鎖時間：--</div>
+      <button type="button" class="modal-btn primary" id="openLockEditorBtn">設定上鎖時間</button>
+      <button type="button" class="modal-btn" id="openIdEditorBtn">設定身分證字號</button>
+      <button type="button" class="modal-btn" id="openGateFromMenuBtn">進出營區 QRCode</button>
+      <button type="button" class="modal-btn" id="closeMenuBtn">關 閉</button>
+    </div>
+  </div>
+
+  <!-- 設定上鎖時間 -->
+  <div id="lockTimeModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">設定上鎖時間</div>
+      <div class="modal-sub">會同步顯示在 QR 頁並記在手機裡</div>
+      <label for="lockTimeInput" class="modal-label">上鎖時間</label>
+      <input type="text" id="lockTimeInput" class="modal-input" placeholder="例如：115/12/31 06:12:00" />
+      <button type="button" class="modal-btn primary" id="saveLockTimeBtn">儲存上鎖時間</button>
+      <button type="button" class="modal-btn" id="resetLockTimeBtn">恢復預設值</button>
+      <button type="button" class="modal-btn" id="cancelLockTimeBtn">取 消</button>
+    </div>
+  </div>
+
+  <!-- 設定身分證字號 -->
+  <div id="idModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">設定身分證字號</div>
+      <div class="modal-sub">用於產生 QRCode 內容</div>
+      <label for="idInput" class="modal-label">身分證字號或代號</label>
+      <input type="text" id="idInput" class="modal-input" placeholder="例如：J123219819" />
+      <button type="button" class="modal-btn primary" id="saveIdBtn">儲存身分證</button>
+      <button type="button" class="modal-btn" id="cancelIdBtn">取 消</button>
+    </div>
+  </div>
+
+  <!-- 進出營區選擇 -->
+  <div id="actionModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">提示</div>
+      <div class="modal-sub">請選擇產生 QRCode 類型</div>
+      <button type="button" class="modal-btn" data-action="進入營區">進入營區</button>
+      <button type="button" class="modal-btn" data-action="離開營區">離開營區</button>
+      <button type="button" class="modal-btn" id="closeModalBtn">取 消</button>
+    </div>
+  </div>
+
+  <section id="qrScreen" class="screen yellow-screen">
+    <div class="topbar">
+      <button type="button" class="back-pill-btn" id="backMainBtn">‹ 返回</button>
+      <div>門禁 - QRCode</div>
+    </div>
+
+    <div class="qr-body">
+      <div class="qr-action-title" id="qrActionTitle">進入營區</div>
+
+      <div class="qr-center-stack">
+        <div class="qr-box">
+          <div id="qrcode"></div>
+        </div>
+        <button type="button" class="refresh-btn" id="refreshQrBtn">
+          <span class="refresh-icon">↻</span>
+          <span>更新 QRCode</span>
+        </button>
+      </div>
+
+      <div class="qr-meta">
+        <div>時間來源： 手機</div>
+        <div>來源時間：<span id="qrSourceTime">115/11/21 03:23:27</span></div>
+        <button type="button" class="editable-lock-row" id="qrLockTimeBtn">
+          上鎖時間：<span id="qrLockTime">115/11/15 22:51:49</span>
+        </button>
+        <div>版本號：MDM 9.1 Build 1</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const ID_KEY = "custom_id";
+      const LOCK_TIME_KEY = "custom_lock_time";
+      const DEFAULT_LOCK_TIME = "115/11/15 22:51:49";
+
+      let userID = (localStorage.getItem(ID_KEY) || "J123219819").trim().toUpperCase();
+      let customLockTime = (localStorage.getItem(LOCK_TIME_KEY) || DEFAULT_LOCK_TIME).trim();
+
+      const mainScreen = document.getElementById("mainScreen");
+      const qrScreen = document.getElementById("qrScreen");
+      const menuModal = document.getElementById("menuModal");
+      const lockTimeModal = document.getElementById("lockTimeModal");
+      const idModal = document.getElementById("idModal");
+      const actionModal = document.getElementById("actionModal");
+
+      const lockTimeInput = document.getElementById("lockTimeInput");
+      const idInput = document.getElementById("idInput");
+      const qrLockTimeEl = document.getElementById("qrLockTime");
+      const menuSummaryEl = document.getElementById("menuSummary");
+
+      function formatMinguo(date) {
+        const d = date || new Date();
+        const rocYear = d.getFullYear() - 1911;
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${rocYear}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      function updateClock() {
+        document.getElementById("liveClock").textContent = formatMinguo(new Date());
+      }
+
+      function syncUI() {
+        qrLockTimeEl.textContent = customLockTime;
+        menuSummaryEl.textContent = `身分證：${userID}｜上鎖時間：${customLockTime}`;
+      }
+
+      function openModal(el) {
+        el.classList.add("open");
+      }
+
+      function closeModal(el) {
+        el.classList.remove("open");
+      }
+
+      function openLockEditor() {
+        closeModal(menuModal);
+        lockTimeInput.value = customLockTime;
+        openModal(lockTimeModal);
+        setTimeout(() => lockTimeInput.focus(), 50);
+      }
+
+      function openIdEditor() {
+        closeModal(menuModal);
+        idInput.value = userID;
+        openModal(idModal);
+        setTimeout(() => idInput.focus(), 50);
+      }
+
+      function refreshQR() {
+        const nowStr = formatMinguo(new Date());
+        document.getElementById("qrSourceTime").textContent = nowStr;
+        syncUI();
+
+        const container = document.getElementById("qrcode");
+        container.innerHTML = "";
+
+        if (typeof QRCode === "function") {
+          new QRCode(container, {
+            text: userID,
+            width: 304,
+            height: 304,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+          });
+        } else {
+          container.innerHTML = `<div style="width:304px;height:304px;display:flex;align-items:center;justify-content:center;color:#000;font-size:15px;text-align:center;padding:16px;">QR 套件載入中，請重整頁面</div>`;
+        }
+      }
+
+      // 左上角三條線選單
+      document.getElementById("menuBtn").addEventListener("click", () => {
+        syncUI();
+        openModal(menuModal);
+      });
+      document.getElementById("closeMenuBtn").addEventListener("click", () => closeModal(menuModal));
+      menuModal.addEventListener("click", (e) => {
+        if (e.target === menuModal) closeModal(menuModal);
+      });
+
+      document.getElementById("openLockEditorBtn").addEventListener("click", openLockEditor);
+      document.getElementById("qrLockTimeBtn").addEventListener("click", openLockEditor);
+
+      document.getElementById("saveLockTimeBtn").addEventListener("click", () => {
+        const nextVal = lockTimeInput.value.trim();
+        if (nextVal) {
+          customLockTime = nextVal;
+          localStorage.setItem(LOCK_TIME_KEY, customLockTime);
+          syncUI();
+        }
+        closeModal(lockTimeModal);
+      });
+
+      document.getElementById("resetLockTimeBtn").addEventListener("click", () => {
+        customLockTime = DEFAULT_LOCK_TIME;
+        localStorage.removeItem(LOCK_TIME_KEY);
+        syncUI();
+        closeModal(lockTimeModal);
+      });
+
+      document.getElementById("cancelLockTimeBtn").addEventListener("click", () => closeModal(lockTimeModal));
+      lockTimeModal.addEventListener("click", (e) => {
+        if (e.target === lockTimeModal) closeModal(lockTimeModal);
+      });
+
+      document.getElementById("openIdEditorBtn").addEventListener("click", openIdEditor);
+      document.getElementById("saveIdBtn").addEventListener("click", () => {
+        const nextID = idInput.value.trim().toUpperCase();
+        if (nextID) {
+          userID = nextID;
+          localStorage.setItem(ID_KEY, userID);
+          syncUI();
+          if (qrScreen.classList.contains("active")) refreshQR();
+        }
+        closeModal(idModal);
+      });
+      document.getElementById("cancelIdBtn").addEventListener("click", () => closeModal(idModal));
+      idModal.addEventListener("click", (e) => {
+        if (e.target === idModal) closeModal(idModal);
+      });
+
+      document.getElementById("openGateFromMenuBtn").addEventListener("click", () => {
+        closeModal(menuModal);
+        openModal(actionModal);
+      });
+      document.getElementById("openModalBtn").addEventListener("click", () => openModal(actionModal));
+      document.getElementById("closeModalBtn").addEventListener("click", () => closeModal(actionModal));
+      actionModal.addEventListener("click", (e) => {
+        if (e.target === actionModal) closeModal(actionModal);
+      });
+
+      document.querySelectorAll("#actionModal [data-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("qrActionTitle").textContent = btn.getAttribute("data-action");
+          closeModal(actionModal);
+          mainScreen.classList.remove("active");
+          qrScreen.classList.add("active");
+          refreshQR();
+        });
+      });
+
+      document.getElementById("backMainBtn").addEventListener("click", () => {
+        qrScreen.classList.remove("active");
+        mainScreen.classList.add("active");
+      });
+
+      document.getElementById("refreshQrBtn").addEventListener("click", refreshQR);
+
+      syncUI();
+      updateClock();
+      setInterval(updateClock, 1000);
+    })();
+  </script>
+</body>
+</html>
