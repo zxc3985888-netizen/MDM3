@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="國軍 MDM V9.1" />
   <title>國軍 MDM V9.1</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <style>
     :root {
       --green-bg: #28cc00;
@@ -64,12 +64,12 @@
       pointer-events: none;
     }
 
-    /* 綠底覆蓋「上鎖時間」文字層（透明底色，消除色塊接縫） */
+    /* 綠底覆蓋「上鎖時間」文字層（透明底色，再往下微調） */
     .lock-overlay {
       display: block;
       position: absolute;
       left: 50%;
-      top: 89.2%;
+      top: 89.65%;
       transform: translate(-50%, -50%);
       padding: 0;
       text-align: center;
@@ -431,26 +431,47 @@
         setTimeout(() => idInput.focus(), 50);
       }
 
+      function renderDenseIdQR(container, idText) {
+        container.innerHTML = "";
+        if (typeof qrcode !== "function") {
+          container.innerHTML = `<div style="width:304px;height:304px;display:flex;align-items:center;justify-content:center;color:#000;font-size:15px;text-align:center;padding:16px;">QR 套件載入中，請重整頁面</div>`;
+          return;
+        }
+        // 指定較高版本矩陣（typeNumber = 6），編碼純身分證字號以提升點點密度
+        const qr = qrcode(6, "H");
+        qr.addData(idText);
+        qr.make();
+
+        const count = qr.getModuleCount();
+        const size = 304;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, size);
+
+        const cell = size / count;
+        ctx.fillStyle = "#000000";
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              const x = Math.floor(c * cell);
+              const y = Math.floor(r * cell);
+              const w = Math.ceil((c + 1) * cell) - x;
+              const h = Math.ceil((r + 1) * cell) - y;
+              ctx.fillRect(x, y, w, h);
+            }
+          }
+        }
+        container.appendChild(canvas);
+      }
+
       function refreshQR() {
         const nowStr = formatMinguo(new Date());
         document.getElementById("qrSourceTime").textContent = nowStr;
         syncUI();
-
-        const container = document.getElementById("qrcode");
-        container.innerHTML = "";
-
-        if (typeof QRCode === "function") {
-          new QRCode(container, {
-            text: userID,
-            width: 304,
-            height: 304,
-            colorDark: "#000000",
-            colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.H
-          });
-        } else {
-          container.innerHTML = `<div style="width:304px;height:304px;display:flex;align-items:center;justify-content:center;color:#000;font-size:15px;text-align:center;padding:16px;">QR 套件載入中，請重整頁面</div>`;
-        }
+        renderDenseIdQR(document.getElementById("qrcode"), userID);
       }
 
       // 左上角三條線選單
