@@ -14,6 +14,8 @@
     :root {
       --green-bg: #28cc00;
       --yellow-bg: #f6f600;
+      --leave-red-bg: #ff0a3b;
+      --leave-yellow-text: #fff200;
     }
     * {
       box-sizing: border-box;
@@ -111,6 +113,7 @@
     }
 
     .yellow-screen { background: var(--yellow-bg); }
+    .yellow-screen.leave-mode { background: var(--leave-red-bg); }
 
     .topbar {
       position: relative;
@@ -139,72 +142,83 @@
       cursor: pointer;
     }
 
+    /* iOS 風格毛玻璃提示窗 */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.48);
+      background: rgba(0, 0, 0, 0.24);
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
       z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
       width: 100%;
-      max-width: 360px;
-      background: rgba(132, 236, 94, 0.97);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      max-width: 356px;
+      background: linear-gradient(
+        180deg,
+        rgba(148, 240, 118, 0.86) 0%,
+        rgba(116, 224, 88, 0.82) 100%
+      );
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 28px;
+      padding: 20px 18px 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
     }
     .modal-title {
-      font-size: 17px;
-      font-weight: 700;
-      color: #12220e;
-      margin-bottom: 4px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #10200c;
+      margin-bottom: 3px;
     }
     .modal-sub {
-      font-size: 13.5px;
-      color: #182b13;
-      margin-bottom: 12px;
+      font-size: 14px;
+      color: #172b12;
+      margin-bottom: 16px;
       word-break: break-all;
     }
     .modal-label {
       display: block;
       font-size: 13px;
-      font-weight: 700;
-      color: #12220e;
-      margin-bottom: 4px;
+      font-weight: 600;
+      color: #10200c;
+      margin-bottom: 6px;
     }
     .modal-input {
       width: 100%;
-      height: 44px;
-      border-radius: 10px;
-      border: 1px solid rgba(18, 34, 14, 0.35);
-      padding: 0 12px;
+      height: 46px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      padding: 0 16px;
       font-size: 16px;
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.82);
       color: #111111;
       margin-bottom: 12px;
+      outline: none;
     }
     .modal-btn {
       width: 100%;
-      background: rgba(255, 255, 255, 0.5);
-      border: none;
-      border-radius: 10px;
-      height: 44px;
-      font-size: 16px;
-      font-weight: 600;
-      color: #12220e;
-      margin-bottom: 8px;
+      background: rgba(255, 255, 255, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      height: 50px;
+      font-size: 17px;
+      font-weight: 500;
+      color: #11210d;
+      margin-bottom: 10px;
       cursor: pointer;
     }
+    .modal-btn:active {
+      background: rgba(255, 255, 255, 0.52);
+    }
     .modal-btn.primary {
-      background: #12220e;
-      color: #84ec5e;
+      background: rgba(18, 34, 14, 0.88);
+      color: #a8f58a;
+      border-color: transparent;
     }
     .modal-btn:last-child { margin-bottom: 0; }
 
@@ -223,6 +237,9 @@
       color: #161606;
       letter-spacing: 3px;
       line-height: 1.15;
+    }
+    .yellow-screen.leave-mode .qr-action-title {
+      color: var(--leave-yellow-text);
     }
     .qr-center-stack {
       display: flex;
@@ -261,6 +278,10 @@
       color: #111111;
       line-height: 1;
     }
+    .yellow-screen.leave-mode .refresh-btn,
+    .yellow-screen.leave-mode .refresh-icon {
+      color: #111111;
+    }
     .qr-meta {
       text-align: center;
       font-size: 15px;
@@ -282,6 +303,10 @@
       font-size: 15px;
       line-height: 1.5;
       box-shadow: none;
+    }
+    .yellow-screen.leave-mode .qr-meta,
+    .yellow-screen.leave-mode .editable-lock-row {
+      color: #ffffff;
     }
   </style>
 </head>
@@ -409,6 +434,10 @@
         qrLockTimeEl.textContent = customLockTime;
         menuSummaryEl.textContent = `身分證：${userID}｜上鎖時間：${customLockTime}`;
         mainLockTimeOverlay.textContent = `上鎖時間：${customLockTime}`;
+      }
+
+      function applyQrTheme(actionText) {
+        qrScreen.classList.toggle("leave-mode", actionText === "離開營區");
       }
 
       function openModal(el) {
@@ -540,7 +569,9 @@
 
       document.querySelectorAll("#actionModal [data-action]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          document.getElementById("qrActionTitle").textContent = btn.getAttribute("data-action");
+          const actionText = btn.getAttribute("data-action");
+          document.getElementById("qrActionTitle").textContent = actionText;
+          applyQrTheme(actionText);
           closeModal(actionModal);
           mainScreen.classList.remove("active");
           qrScreen.classList.add("active");
