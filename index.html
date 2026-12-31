@@ -142,41 +142,44 @@
       cursor: pointer;
     }
 
-    /* 提示窗：偏白霧底色＋往上移，對齊實機版本 */
+    /* iOS 白霧毛玻璃提示窗（偏白霧＋略往上移） */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.04);
+      background: rgba(0, 0, 0, 0.08);
       align-items: flex-start;
       justify-content: center;
-      padding: 256px 20px 20px;
+      padding: 186px 20px 20px;
       z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
       width: 100%;
-      max-width: 358px;
-      background:
-        radial-gradient(120% 85% at 50% 80%, rgba(255, 255, 255, 0.72) 0%, rgba(242, 252, 240, 0.56) 62%, rgba(215, 245, 210, 0.50) 100%);
-      backdrop-filter: blur(18px) saturate(140%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
-      border: 1px solid rgba(255, 255, 255, 0.58);
-      border-radius: 30px;
+      max-width: 356px;
+      background: linear-gradient(
+        180deg,
+        rgba(232, 248, 228, 0.84) 0%,
+        rgba(210, 242, 204, 0.78) 100%
+      );
+      backdrop-filter: blur(24px) saturate(145%);
+      -webkit-backdrop-filter: blur(24px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 28px;
       padding: 20px 18px 18px;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.75),
-        0 14px 34px rgba(0, 0, 0, 0.16);
+        inset 0 1px 0 rgba(255, 255, 255, 0.8),
+        0 14px 36px rgba(0, 0, 0, 0.22);
     }
     .modal-title {
       font-size: 18px;
       font-weight: 600;
-      color: #0b1808;
+      color: #10200c;
       margin-bottom: 3px;
     }
     .modal-sub {
       font-size: 14px;
-      color: #132510;
+      color: #172b12;
       margin-bottom: 16px;
       word-break: break-all;
     }
@@ -184,43 +187,41 @@
       display: block;
       font-size: 13px;
       font-weight: 600;
-      color: #0b1808;
+      color: #10200c;
       margin-bottom: 6px;
     }
     .modal-input {
       width: 100%;
-      height: 48px;
+      height: 46px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.7);
       padding: 0 16px;
       font-size: 16px;
-      background: rgba(255, 255, 255, 0.62);
+      background: rgba(255, 255, 255, 0.9);
       color: #111111;
       margin-bottom: 12px;
       outline: none;
     }
     .modal-btn {
       width: 100%;
-      background: rgba(255, 255, 255, 0.44);
-      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.65);
       border-radius: 999px;
-      height: 54px;
+      height: 50px;
       font-size: 17px;
       font-weight: 500;
-      color: #0e1c0b;
+      color: #11210d;
       margin-bottom: 10px;
       cursor: pointer;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
     }
     .modal-btn:active {
-      background: rgba(255, 255, 255, 0.62);
+      background: rgba(255, 255, 255, 0.9);
     }
     .modal-btn.primary {
-      background: rgba(18, 56, 14, 0.72);
-      color: #e8ffe0;
-      border-color: rgba(255, 255, 255, 0.32);
+      background: rgba(18, 34, 14, 0.88);
+      color: #a8f58a;
+      border-color: transparent;
     }
     .modal-btn:last-child { margin-bottom: 0; }
 
