@@ -64,12 +64,12 @@
       pointer-events: none;
     }
 
-    /* 綠底覆蓋「上鎖時間」文字層（下移對齊底圖原本的上鎖時間） */
+    /* 綠底覆蓋「上鎖時間」文字層（保留前次色調與字級，下移對齊底圖舊字） */
     .lock-overlay {
       display: none;
       position: absolute;
       left: 50%;
-      top: 88.6%;
+      top: 88.8%;
       transform: translate(-50%, -50%);
       padding: 0 12px;
       text-align: center;
@@ -270,7 +270,6 @@
       line-height: 1.5;
       font-variant-numeric: tabular-nums;
     }
-    /* 黃底提示框完全融入背景（仍可點擊編輯） */
     .editable-lock-row {
       cursor: pointer;
       display: inline;
