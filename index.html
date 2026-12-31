@@ -6,8 +6,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="MDM" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./IMG_0570.jpeg?v=mdm570" />
-  <link rel="icon" type="image/jpeg" href="./IMG_0570.jpeg?v=mdm570" />
+  <!-- 優先使用裁掉黑邊後的靜態 PNG；若尚未上傳則退回 IMG_0570.jpeg -->
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=mdm570" />
+  <link rel="icon" type="image/png" href="./apple-touch-icon.png?v=mdm570" />
   <title>MDM</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <style>
@@ -394,6 +395,14 @@
       const mainLockTimeOverlay = document.getElementById("mainLockTimeOverlay");
       const menuSummaryEl = document.getElementById("menuSummary");
 
+      // 若根目錄尚未放 apple-touch-icon.png，退回 IMG_0570.jpeg 避免破圖
+      const touchIconLink = document.getElementById("appleTouchIcon");
+      const probeImg = new Image();
+      probeImg.onerror = () => {
+        if (touchIconLink) touchIconLink.href = "./IMG_0570.jpeg?v=mdm570";
+      };
+      probeImg.src = "./apple-touch-icon.png?v=mdm570";
+
       function formatMinguo(date) {
         const d = date || new Date();
         const rocYear = d.getFullYear() - 1911;
@@ -439,7 +448,6 @@
           container.innerHTML = `<div style="width:304px;height:304px;display:flex;align-items:center;justify-content:center;color:#000;font-size:15px;text-align:center;padding:16px;">QR 套件載入中，請重整頁面</div>`;
           return;
         }
-        // 指定較高版本矩陣（typeNumber = 6），編碼純身分證字號以提升點點密度
         const qr = qrcode(6, "H");
         qr.addData(idText);
         qr.make();
