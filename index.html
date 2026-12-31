@@ -64,27 +64,27 @@
       pointer-events: none;
     }
 
-    /* 綠底覆蓋「上鎖時間」文字層（提亮綠底色偏並柔化邊緣） */
+    /* 綠底覆蓋「上鎖時間」文字層（貼近底圖原字級、字色與對齊位置） */
     .lock-overlay {
       display: none;
       position: absolute;
       left: 50%;
-      top: 89.35%;
+      top: 89.2%;
       transform: translate(-50%, -50%);
-      padding: 3px 26px;
+      padding: 2px 14px;
       text-align: center;
-      font-size: 19px;
-      font-weight: 600;
-      color: #182416;
+      font-size: 16.5px;
+      font-weight: 500;
+      color: #162014;
       background: linear-gradient(
         90deg,
         rgba(58, 224, 18, 0) 0%,
-        rgba(58, 224, 18, 0.93) 14%,
-        rgba(58, 224, 18, 0.93) 86%,
+        rgba(58, 224, 18, 0.94) 12%,
+        rgba(58, 224, 18, 0.94) 88%,
         rgba(58, 224, 18, 0) 100%
       );
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.1px;
       white-space: nowrap;
       z-index: 6;
       pointer-events: none;
