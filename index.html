@@ -64,20 +64,21 @@
       pointer-events: none;
     }
 
-    /* 綠底覆蓋「上鎖時間」文字層（僅在有自訂覆蓋值時顯示） */
+    /* 綠底覆蓋「上鎖時間」文字層（對齊底圖第一行並貼近設定檔字色） */
     .lock-overlay {
       display: none;
       position: absolute;
       left: 50%;
-      top: 81.35%;
+      top: 85.45%;
       transform: translate(-50%, -50%);
-      padding: 0 4px;
+      padding: 0 10px;
       text-align: center;
-      font-size: 13.5px;
+      font-size: 16px;
       font-weight: 500;
-      color: #141a12;
+      color: #243320;
       background: var(--green-bg);
       font-variant-numeric: tabular-nums;
+      letter-spacing: 0.3px;
       white-space: nowrap;
       z-index: 6;
       pointer-events: none;
