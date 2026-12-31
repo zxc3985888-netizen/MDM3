@@ -142,12 +142,12 @@
       cursor: pointer;
     }
 
-    /* iOS 風格毛玻璃提示窗 */
+    /* iOS 風格高通透毛玻璃提示窗 */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.24);
+      background: rgba(0, 0, 0, 0.12);
       align-items: center;
       justify-content: center;
       padding: 20px;
@@ -159,25 +159,25 @@
       max-width: 356px;
       background: linear-gradient(
         180deg,
-        rgba(148, 240, 118, 0.86) 0%,
-        rgba(116, 224, 88, 0.82) 100%
+        rgba(128, 236, 102, 0.44) 0%,
+        rgba(86, 212, 66, 0.34) 100%
       );
-      backdrop-filter: blur(22px) saturate(145%);
-      -webkit-backdrop-filter: blur(22px) saturate(145%);
-      border: 1px solid rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(26px) saturate(165%);
+      -webkit-backdrop-filter: blur(26px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.42);
       border-radius: 28px;
       padding: 20px 18px 18px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
     }
     .modal-title {
       font-size: 18px;
       font-weight: 600;
-      color: #10200c;
+      color: #0e1c0a;
       margin-bottom: 3px;
     }
     .modal-sub {
       font-size: 14px;
-      color: #172b12;
+      color: #142610;
       margin-bottom: 16px;
       word-break: break-all;
     }
@@ -185,7 +185,7 @@
       display: block;
       font-size: 13px;
       font-weight: 600;
-      color: #10200c;
+      color: #0e1c0a;
       margin-bottom: 6px;
     }
     .modal-input {
@@ -195,28 +195,28 @@
       border: 1px solid rgba(255, 255, 255, 0.55);
       padding: 0 16px;
       font-size: 16px;
-      background: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.78);
       color: #111111;
       margin-bottom: 12px;
       outline: none;
     }
     .modal-btn {
       width: 100%;
-      background: rgba(255, 255, 255, 0.34);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 999px;
       height: 50px;
       font-size: 17px;
       font-weight: 500;
-      color: #11210d;
+      color: #0f1e0b;
       margin-bottom: 10px;
       cursor: pointer;
     }
     .modal-btn:active {
-      background: rgba(255, 255, 255, 0.52);
+      background: rgba(255, 255, 255, 0.4);
     }
     .modal-btn.primary {
-      background: rgba(18, 34, 14, 0.88);
+      background: rgba(18, 34, 14, 0.84);
       color: #a8f58a;
       border-color: transparent;
     }
