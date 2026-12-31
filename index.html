@@ -39,7 +39,7 @@
     .screenshot-screen {
       position: relative;
       background-color: var(--green-bg);
-      background-image: url("./IMG_0173.jpeg?v=173");
+      background-image: url("./IMG_0565.jpeg?v=565");
       background-size: 100% 100%;
       background-position: center;
       background-repeat: no-repeat;
@@ -64,17 +64,17 @@
       pointer-events: none;
     }
 
-    /* 綠底覆蓋「上鎖時間」文字層（貼近底圖原字級、字色與對齊位置） */
+    /* 綠底覆蓋「上鎖時間」文字層（放大至 18px、貼近底圖字色與融邊） */
     .lock-overlay {
-      display: none;
+      display: block;
       position: absolute;
       left: 50%;
       top: 89.2%;
       transform: translate(-50%, -50%);
-      padding: 2px 14px;
+      padding: 2px 16px;
       text-align: center;
-      font-size: 16.5px;
-      font-weight: 500;
+      font-size: 18px;
+      font-weight: 600;
       color: #162014;
       background: linear-gradient(
         90deg,
@@ -84,13 +84,10 @@
         rgba(58, 224, 18, 0) 100%
       );
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.1px;
+      letter-spacing: 0.15px;
       white-space: nowrap;
       z-index: 6;
       pointer-events: none;
-    }
-    .lock-overlay.visible {
-      display: block;
     }
 
     .hotspot-menu {
@@ -298,7 +295,7 @@
     <button type="button" class="hotspot-menu" id="menuBtn" aria-label="開啟選單"></button>
     <div class="clock-overlay" id="liveClock">115/10/31 12:47:44</div>
     <button type="button" class="hotspot-label" id="openModalBtn" aria-label="開啟管制標籤選單"></button>
-    <div class="lock-overlay" id="mainLockTimeOverlay"></div>
+    <div class="lock-overlay" id="mainLockTimeOverlay">上鎖時間：115/11/15 22:51:49</div>
   </section>
 
   <!-- 左上角三條線選單 -->
@@ -386,7 +383,6 @@
       const DEFAULT_LOCK_TIME = "115/11/15 22:51:49";
 
       let userID = (localStorage.getItem(ID_KEY) || "J123219819").trim().toUpperCase();
-      let hasCustomLockTime = localStorage.getItem(LOCK_TIME_KEY) !== null;
       let customLockTime = (localStorage.getItem(LOCK_TIME_KEY) || DEFAULT_LOCK_TIME).trim();
 
       const mainScreen = document.getElementById("mainScreen");
@@ -416,14 +412,7 @@
       function syncUI() {
         qrLockTimeEl.textContent = customLockTime;
         menuSummaryEl.textContent = `身分證：${userID}｜上鎖時間：${customLockTime}`;
-
-        if (hasCustomLockTime) {
-          mainLockTimeOverlay.textContent = `上鎖時間：${customLockTime}`;
-          mainLockTimeOverlay.classList.add("visible");
-        } else {
-          mainLockTimeOverlay.textContent = "";
-          mainLockTimeOverlay.classList.remove("visible");
-        }
+        mainLockTimeOverlay.textContent = `上鎖時間：${customLockTime}`;
       }
 
       function openModal(el) {
@@ -448,8 +437,22 @@
         setTimeout(() => idInput.focus(), 50);
       }
 
+      function buildDenseQrPayload(actionText, nowStr) {
+        const nonce = Math.random().toString(36).slice(2, 14).toUpperCase();
+        return [
+          `MDM=9.1.1`,
+          `ACT=${actionText === "離開營區" ? "OUT" : "IN"}`,
+          `ID=${userID}`,
+          `SRC=${nowStr}`,
+          `LOCK=${customLockTime}`,
+          `DEV=IOS27.2-WH-CAMP`,
+          `TOK=${nonce}`
+        ].join("|");
+      }
+
       function refreshQR() {
         const nowStr = formatMinguo(new Date());
+        const actionText = document.getElementById("qrActionTitle").textContent || "進入營區";
         document.getElementById("qrSourceTime").textContent = nowStr;
         syncUI();
 
@@ -458,12 +461,12 @@
 
         if (typeof QRCode === "function") {
           new QRCode(container, {
-            text: userID,
+            text: buildDenseQrPayload(actionText, nowStr),
             width: 304,
             height: 304,
             colorDark: "#000000",
             colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.H
+            correctLevel: QRCode.CorrectLevel.Q
           });
         } else {
           container.innerHTML = `<div style="width:304px;height:304px;display:flex;align-items:center;justify-content:center;color:#000;font-size:15px;text-align:center;padding:16px;">QR 套件載入中，請重整頁面</div>`;
@@ -487,18 +490,18 @@
         const nextVal = lockTimeInput.value.trim();
         if (nextVal) {
           customLockTime = nextVal;
-          hasCustomLockTime = true;
           localStorage.setItem(LOCK_TIME_KEY, customLockTime);
           syncUI();
+          if (qrScreen.classList.contains("active")) refreshQR();
         }
         closeModal(lockTimeModal);
       });
 
       document.getElementById("resetLockTimeBtn").addEventListener("click", () => {
         customLockTime = DEFAULT_LOCK_TIME;
-        hasCustomLockTime = false;
         localStorage.removeItem(LOCK_TIME_KEY);
         syncUI();
+        if (qrScreen.classList.contains("active")) refreshQR();
         closeModal(lockTimeModal);
       });
 
