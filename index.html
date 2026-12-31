@@ -431,22 +431,8 @@
         setTimeout(() => idInput.focus(), 50);
       }
 
-      function buildDenseQrPayload(actionText, nowStr) {
-        const nonce = Math.random().toString(36).slice(2, 14).toUpperCase();
-        return [
-          `MDM=9.1.1`,
-          `ACT=${actionText === "離開營區" ? "OUT" : "IN"}`,
-          `ID=${userID}`,
-          `SRC=${nowStr}`,
-          `LOCK=${customLockTime}`,
-          `DEV=IOS27.2-WH-CAMP`,
-          `TOK=${nonce}`
-        ].join("|");
-      }
-
       function refreshQR() {
         const nowStr = formatMinguo(new Date());
-        const actionText = document.getElementById("qrActionTitle").textContent || "進入營區";
         document.getElementById("qrSourceTime").textContent = nowStr;
         syncUI();
 
@@ -455,12 +441,12 @@
 
         if (typeof QRCode === "function") {
           new QRCode(container, {
-            text: buildDenseQrPayload(actionText, nowStr),
+            text: userID,
             width: 304,
             height: 304,
             colorDark: "#000000",
             colorLight: "#ffffff",
-            correctLevel: QRCode.CorrectLevel.Q
+            correctLevel: QRCode.CorrectLevel.H
           });
         } else {
           container.innerHTML = `<div style="width:304px;height:304px;display:flex;align-items:center;justify-content:center;color:#000;font-size:15px;text-align:center;padding:16px;">QR 套件載入中，請重整頁面</div>`;
