@@ -142,15 +142,15 @@
       cursor: pointer;
     }
 
-    /* iOS 白霧毛玻璃提示窗（偏白霧＋略往上移） */
+    /* iOS 風格毛玻璃提示窗 */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.08);
-      align-items: flex-start;
+      background: rgba(0, 0, 0, 0.24);
+      align-items: center;
       justify-content: center;
-      padding: 186px 20px 20px;
+      padding: 20px;
       z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
@@ -159,17 +159,15 @@
       max-width: 356px;
       background: linear-gradient(
         180deg,
-        rgba(232, 248, 228, 0.84) 0%,
-        rgba(210, 242, 204, 0.78) 100%
+        rgba(148, 240, 118, 0.86) 0%,
+        rgba(116, 224, 88, 0.82) 100%
       );
-      backdrop-filter: blur(24px) saturate(145%);
-      -webkit-backdrop-filter: blur(24px) saturate(145%);
-      border: 1px solid rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.45);
       border-radius: 28px;
       padding: 20px 18px 18px;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.8),
-        0 14px 36px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
     }
     .modal-title {
       font-size: 18px;
@@ -194,18 +192,18 @@
       width: 100%;
       height: 46px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.55);
       padding: 0 16px;
       font-size: 16px;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.82);
       color: #111111;
       margin-bottom: 12px;
       outline: none;
     }
     .modal-btn {
       width: 100%;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.34);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 999px;
       height: 50px;
       font-size: 17px;
@@ -213,10 +211,9 @@
       color: #11210d;
       margin-bottom: 10px;
       cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
     }
     .modal-btn:active {
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.52);
     }
     .modal-btn.primary {
       background: rgba(18, 34, 14, 0.88);
